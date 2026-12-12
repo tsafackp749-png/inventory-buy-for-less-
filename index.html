@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StockWise – Inventory & AI Assistant</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--ink:#14172b;--mut:#6b7090;--line:#e4e6f2;--a:#6c5ce7;--a2:#00c2a8;--warn:#f59e0b;--bad:#ef4444;--ok:#10b981;--sh:0 8px 30px rgba(40,40,100,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0f1c;--card:#161933;--ink:#eef0ff;--mut:#9aa0c8;--line:#262a4d;--sh:0 8px 30px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d0f1c;--card:#161933;--ink:#eef0ff;--mut:#9aa0c8;--line:#262a4d;--sh:0 8px 30px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 90% -5%,rgba(108,92,231,.22),transparent),radial-gradient(500px 300px at -5% 100%,rgba(0,194,168,.16),transparent);pointer-events:none;z-index:0}
+.app{display:flex;min-height:100vh;position:relative;z-index:1}
+aside{width:230px;padding:22px 16px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(12px);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-bottom:18px}
+.logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center;color:#fff;font-style:normal}
+.nav{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;color:var(--mut);cursor:pointer;border:0;background:none;font:inherit;font-weight:600;text-align:left;transition:.2s}
+.nav:hover{background:var(--line);color:var(--ink)}
+.nav.on{background:linear-gradient(135deg,var(--a),#8e7bff);color:#fff;box-shadow:0 6px 18px rgba(108,92,231,.4)}
+.side-foot{margin-top:auto;font-size:12px;color:var(--mut)}
+main{flex:1;padding:26px;max-width:1100px;min-width:0}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.5px}.sub{color:var(--mut);margin:0 0 22px}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:26px;letter-spacing:-.5px;margin-top:4px}.stat span{color:var(--mut);font-size:13px}
+.stat .ic{float:right;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+.two{grid-template-columns:1.3fr 1fr;margin-top:16px}
+.bar{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}.bar .n{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{flex:1;height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar .t div{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--a2))}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(108,92,231,.2)}
+.btn{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--a),#8e7bff);box-shadow:0 6px 16px rgba(108,92,231,.35);transition:.2s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-1px)}.btn.g{background:var(--line);color:var(--ink);box-shadow:none}.btn.s{padding:6px 10px;font-size:13px;border-radius:9px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border:0}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.ok{background:rgba(16,185,129,.15);color:var(--ok)}.low{background:rgba(245,158,11,.18);color:var(--warn)}.out{background:rgba(239,68,68,.16);color:var(--bad)}
+.qty{display:inline-flex;align-items:center;gap:8px}.qty button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:700}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 170px);min-height:420px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px}
+.m{max-width:82%;padding:11px 15px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word;animation:pop .25s}
+.m.u{align-self:flex-end;background:linear-gradient(135deg,var(--a),#8e7bff);color:#fff;border-bottom-right-radius:5px}
+.m.b{align-self:flex-start;background:var(--line);border-bottom-left-radius:5px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:99px;cursor:pointer;font-size:13px}.chip:hover{border-color:var(--a)}
+.send{display:flex;gap:10px}.send input{flex:1}
+.form{display:grid;gap:12px;max-width:560px}.form label{font-weight:600;font-size:13px;display:grid;gap:6px}
+.ov{position:fixed;inset:0;background:rgba(10,10,30,.55);display:none;place-items:center;z-index:50;padding:16px}.ov.on{display:grid}
+.modal{width:100%;max-width:440px}.modal .form{max-width:none}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:20}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mut);animation:b 1s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}@keyframes b{50%{transform:translateY(-5px)}}
+@media(max-width:820px){.app{flex-direction:column}aside{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--line);z-index:30}
+.logo,.side-foot{display:none}.nav{flex-direction:column;gap:2px;font-size:11px;padding:7px 10px}main{padding:18px 14px 100px}.two{grid-template-columns:1fr}.fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.chat{height:calc(100vh - 260px)}.m{max-width:92%}}
+
+.top{display:flex;justify-content:flex-end;align-items:center;margin-bottom:14px;position:sticky;top:0;z-index:15;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.tr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;display:grid;place-items:center;font-weight:800}
+.un{font-weight:700;font-size:14px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:24px;border-radius:22px;background:linear-gradient(135deg,var(--a),#8e7bff 60%,var(--a2));color:#fff;margin-bottom:16px;box-shadow:var(--sh)}
+.hero h1{margin:0;color:#fff}.hero p{margin:4px 0 0;opacity:.92}.hero input{min-width:240px;border:0;color:#14172b;background:#fff}
+.chip.on{background:var(--a);color:#fff;border-color:var(--a)}
+.prods{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.prod{padding:0;overflow:hidden;display:flex;flex-direction:column;transition:.25s}
+.prod:hover{transform:translateY(-5px);box-shadow:0 16px 36px rgba(80,70,200,.25)}
+.ph{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,rgba(108,92,231,.2),rgba(0,194,168,.2));display:grid;place-items:center;font-size:56px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;transition:.4s}.prod:hover .ph img{transform:scale(1.08)}
+.badge{position:absolute;top:10px;left:10px}.cam{position:absolute;top:8px;right:8px}
+.pb{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}.pr{font-weight:800;font-size:18px}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.buy{flex:1;background:linear-gradient(135deg,#ffcc00,#ffb300);color:#111;box-shadow:0 6px 16px rgba(255,190,0,.4)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.momo{background:#ffcc00;color:#111;padding:2px 9px;border-radius:8px;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:10px}
+.th{width:44px;height:44px;border-radius:10px;overflow:hidden;display:inline-grid;place-items:center;background:var(--line);margin-right:10px;vertical-align:middle;font-size:22px;flex:none}.th img{width:100%;height:100%;object-fit:cover}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.momo-card{border:2px solid #ffcc00}.mh{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.steps{background:var(--line);border-radius:14px;padding:6px 14px;margin-bottom:12px}.steps p{margin:8px 0}
+.num{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:8px 12px;font-size:18px;flex-wrap:wrap}
+.big{font-size:20px}.err{color:var(--bad);margin:0;min-height:1em}
+.ok-card{text-align:center;padding:40px 20px}
+.chk{width:70px;height:70px;border-radius:50%;margin:0 auto 12px;background:var(--ok);color:#fff;font-size:38px;display:grid;place-items:center;animation:pop .4s}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--line);padding:4px;border-radius:12px}
+.tb{flex:1;border:0;background:none;color:var(--mut);padding:9px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer}.tb.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:99;animation:pop .25s}
+@media(max-width:820px){.pay{grid-template-columns:1fr}.nav{padding:7px 4px;font-size:10px}.hero input{min-width:0;width:100%}.un{display:none}}
+</style></head><body>
+<div class="app">
+<aside>
+ <div class="logo"><i>▣</i>StockWise</div>
+ <button class="nav on" data-t="shop"><span>🛒</span>Shop</button>
+ <button class="nav" data-t="ai"><span>✨</span>Assistant</button>
+ <button class="nav adm" data-t="dash"><span>📊</span>Dashboard</button>
+ <button class="nav adm" data-t="inv"><span>📦</span>Inventory</button>
+ <button class="nav adm" data-t="orders"><span>🧾</span>Orders</button>
+ <button class="nav" data-t="contact"><span>✉️</span>Contact</button>
+ <div class="side-foot">Smart stock, happy customers.</div>
+</aside>
+<main>
+ <header class="top" id="top"></header>
+ <section id="shop"></section>
+ <section id="pay" hidden></section>
+ <section id="orders" hidden></section>
+ <section id="dash" hidden></section>
+ <section id="inv" hidden></section>
+ <section id="ai" hidden>
+  <h1>AI Customer Assistant</h1><p class="sub">Answers customers about availability, prices and recommendations using your live stock.</p>
+  <div class="card chat"><div class="msgs" id="msgs"></div>
+   <div class="chips" id="chips"></div>
+   <div class="send"><input id="q" placeholder="Ask about a product…" autocomplete="off"><button class="btn" id="go">Send</button></div></div>
+ </section>
+ <section id="contact" hidden>
+  <h1>Contact us</h1><p class="sub">Questions, orders or support? Send a message and it opens in your email app.</p>
+  <div class="card form">
+   <label>Your name<input id="cn" placeholder="Jane Doe"></label>
+   <label>Your email<input id="ce" type="email" placeholder="you@example.com"></label>
+   <label>Message<textarea id="cm" rows="5" placeholder="How can we help?"></textarea></label>
+   <button class="btn" id="send">Send by email ✉️</button>
+   <span class="sub" style="margin:0">Or write directly to <a href="mailto:tsafackp749@gmail.com" style="color:var(--a)">tsafackp749@gmail.com</a></span>
+  </div>
+ </section>
+</main></div>
+<a class="btn fab" href="mailto:tsafackp749@gmail.com?subject=Customer%20enquiry">✉️ Email us</a>
+<div class="ov" id="ov"><div class="card modal"><h2 id="mt" style="margin-top:0">Add product</h2><div class="form">
+ <label>Name<input id="fn"></label>
+ <label>Category<input id="fc" placeholder="e.g. Electronics"></label>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Price (FCFA)<input id="fp" type="number" min="0"></label><label>Quantity<input id="fq" type="number" min="0"></label></div>
+ <label>Reorder level<input id="fr" type="number" min="0" value="5"></label>
+ <label>Product photo<input id="fi" type="file" accept="image/*"></label>
+ <img id="fprev" alt="" style="display:none;width:100%;max-height:170px;object-fit:cover;border-radius:12px"><button class="btn g s" id="frm" type="button" style="justify-self:start">Remove photo</button>
+ <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn g" id="cx">Cancel</button><button class="btn" id="sv">Save</button></div></div></div></div>
+<div class="ov" id="co"><div class="card modal" id="cob"></div></div>
+<script>
+(()=>{try{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const seed=[["Wireless Earbuds","Electronics",18000,24,8],["Smartphone Charger 20W","Electronics",6500,3,10],["Bluetooth Speaker","Electronics",25000,12,5],["Cotton T-Shirt","Fashion",4500,40,15],["Running Sneakers","Fashion",32000,0,6],["Notebook A5 (pack of 5)","Stationery",3000,60,20],["Ballpoint Pens (box)","Stationery",1500,8,12],["Water Bottle 1L","Home",5000,22,8],["LED Desk Lamp","Home",11000,5,5],["Laptop Backpack","Accessories",15000,14,6]].map((r,i)=>({id:i+1,name:r[0],cat:r[1],price:r[2],qty:r[3],min:r[4]}));
+let items=seed;try{const s=localStorage.getItem("sw_items");if(s)items=JSON.parse(s)}catch(e){}
+const save=()=>{try{localStorage.setItem("sw_items",JSON.stringify(items))}catch(e){toast("Browser storage is full. Use smaller photos.")}};
+const fc=n=>Number(n).toLocaleString("fr-FR")+" FCFA";
+const st=i=>i.qty<=0?["out","Out of stock"]:i.qty<=i.min?["low","Low stock"]:["ok","In stock"];
+let tab="shop",editId=null,filter="";
+function dash(){const v=items.reduce((a,i)=>a+i.qty*i.price,0),low=items.filter(i=>i.qty>0&&i.qty<=i.min),out=items.filter(i=>i.qty<=0);
+ const top=[...items].sort((a,b)=>b.qty*b.price-a.qty*a.price).slice(0,6),mx=Math.max(1,...top.map(i=>i.qty*i.price));
+ $("#dash").innerHTML=`<h1>Dashboard</h1><p class="sub">Your stock at a glance.</p><div class="grid stats">
+ <div class="card stat"><div class="ic" style="background:rgba(108,92,231,.15)">📦</div><span>Products</span><b>${items.length}</b></div>
+ <div class="card stat"><div class="ic" style="background:rgba(0,194,168,.15)">💰</div><span>Stock value</span><b>${fc(v)}</b></div>
+ <div class="card stat"><div class="ic" style="background:rgba(245,158,11,.18)">⚠️</div><span>Low stock</span><b>${low.length}</b></div>
+ <div class="card stat"><div class="ic" style="background:rgba(239,68,68,.16)">⛔</div><span>Out of stock</span><b>${out.length}</b></div></div>
+ <div class="grid two"><div class="card"><h3 style="margin:0 0 6px">Top stock value</h3>${top.map(i=>`<div class="bar"><span class="n">${esc(i.name)}</span><div class="t"><div style="width:${i.qty*i.price/mx*100}%"></div></div><span>${fc(i.qty*i.price)}</span></div>`).join("")}</div>
+ <div class="card"><h3 style="margin:0 0 10px">Needs restocking</h3>${[...out,...low].map(i=>{const s=st(i);return`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(i.name)}</span><span class="pill ${s[0]}">${i.qty} left</span></div>`}).join("")||"<p class='sub'>All good 🎉</p>"}</div></div>`}
+function inv(){const l=items.filter(i=>(i.name+i.cat).toLowerCase().includes(filter.toLowerCase()));
+ $("#inv").innerHTML=`<h1>Inventory</h1><p class="sub">Add, edit and track every product.</p><div class="tools"><input id="sr" placeholder="Search products…" value="${esc(filter)}" style="flex:1;min-width:180px"><button class="btn" id="add">+ Add product</button></div>
+ <div class="card wrap"><table><tr><th>Product</th><th>Category</th><th>Price</th><th>Qty</th><th>Status</th><th></th></tr>${l.map(i=>{const s=st(i);return`<tr><td><span class="th">${thumb(i)}</span><b>${esc(i.name)}</b></td><td>${esc(i.cat)}</td><td>${fc(i.price)}</td><td><span class="qty"><button data-d="-1" data-i="${i.id}">−</button><b>${i.qty}</b><button data-d="1" data-i="${i.id}">+</button></span></td><td><span class="pill ${s[0]}">${s[1]}</span></td><td style="white-space:nowrap"><button class="btn g s" data-e="${i.id}">Edit</button> <button class="btn g s" data-x="${i.id}">🗑</button></td></tr>`}).join("")||"<tr><td colspan=6>No products found.</td></tr>"}</table></div>`;
+ $("#sr").oninput=e=>{filter=e.target.value;const p=e.target.selectionStart;inv();const n=$("#sr");n.focus();n.setSelectionRange(p,p)};
+ $("#add").onclick=()=>openM();
+ document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const i=items.find(x=>x.id==b.dataset.i);i.qty=Math.max(0,i.qty+ +b.dataset.d);save();inv()});
+ document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>openM(+b.dataset.e));
+ document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){items=items.filter(x=>x.id!=b.dataset.x);save();inv()}else{b.dataset.sure="1";b.textContent="Sure?";setTimeout(()=>{b.dataset.sure="";b.textContent="🗑"},3000)}})}
+function openM(id){editId=id||null;const i=items.find(x=>x.id==id)||{name:"",cat:"",price:"",qty:"",min:5};$("#mt").textContent=id?"Edit product":"Add product";$("#fn").value=i.name;$("#fc").value=i.cat;$("#fp").value=i.price;$("#fq").value=i.qty;$("#fr").value=i.min;pendImg=i.img||"";$("#fi").value="";prev();$("#ov").classList.add("on")}
+$("#cx").onclick=()=>$("#ov").classList.remove("on");
+$("#sv").onclick=()=>{const n=$("#fn").value.trim();if(!n)return $("#fn").focus();const o={name:n,cat:$("#fc").value.trim()||"General",price:+$("#fp").value||0,qty:+$("#fq").value||0,min:+$("#fr").value||0,img:pendImg};
+ if(editId)Object.assign(items.find(x=>x.id==editId),o);else items.push({id:Date.now(),...o});save();$("#ov").classList.remove("on");show(tab)};
+// AI assistant
+const hist=[];const msgs=$("#msgs");
+function bub(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function greet(){if(msgs.children.length)return;bub("Hello! 👋 I’m the StockWise assistant. Ask me about availability, prices or what to buy.","b");
+ $("#chips").innerHTML=["Do you have wireless earbuds?","What’s under 5,000 FCFA?","How do I pay with MoMo?"].map(t=>`<button class="chip">${esc(t)}</button>`).join("");
+ document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>ask(c.textContent))}
+function fallback(q){q=q.toLowerCase();const m=items.filter(i=>q.split(/\W+/).some(w=>w.length>2&&(i.name+" "+i.cat).toLowerCase().includes(w)));
+ return m.length?m.map(i=>`• ${i.name}: ${fc(i.price)} — ${st(i)[1]} (${i.qty})`).join("\n"):"I couldn’t find that item. You can email us at tsafackp749@gmail.com."}
+async function ask(t){t=(t||$("#q").value).trim();if(!t)return;$("#q").value="";$("#chips").innerHTML="";bub(t,"u");hist.push({role:"user",content:t});
+ const b=bub("","b");b.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+ await new Promise(r=>setTimeout(r,450));const ans=localAnswer(t);
+ b.textContent=ans;hist.push({role:"assistant",content:ans});msgs.scrollTop=msgs.scrollHeight}
+$("#go").onclick=()=>ask();$("#q").onkeydown=e=>{if(e.key==="Enter")ask()};
+$("#send").onclick=()=>{const n=$("#cn").value.trim(),e=$("#ce").value.trim(),m=$("#cm").value.trim();if(!m)return $("#cm").focus();
+ location.href="mailto:tsafackp749@gmail.com?subject="+encodeURIComponent("Message from "+(n||"a customer"))+"&body="+encodeURIComponent(m+"\n\n— "+n+(e?" ("+e+")":""))};
+// nav
+function show(t){const o=t;if(ADM.includes(t)&&!isAdmin()){if(!user){pending=()=>show(o);authModal("login")}else toast("Admin access only");t="shop"}if(t==="pay"&&!user){pending=()=>show("pay");authModal("login");t="shop"}tab=t;document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==t);document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on",n.dataset.t===t));
+ if(t==="shop")shop();if(t==="pay")pay();if(t==="orders")orders();if(t==="dash")dash();if(t==="inv")inv();if(t==="ai")greet();topbar();scrollTo(0,0)}
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>show(n.dataset.t));
+
+// ===== SHOP, LOGIN, MOMO PAYMENT =====
+const CFG={momo:"6XX XXX XXX",momoName:"Your Name"}; // <-- EDIT: your MTN MoMo number and the name on it
+const ADMIN_EMAIL="tsafackp749@gmail.com",ADM=["dash","inv","orders"];
+const EM={Electronics:"🎧",Fashion:"👕",Stationery:"✏️",Home:"🏠",Accessories:"🎒"};
+const emo=i=>EM[i.cat]||"📦";
+function thumb(i){return i.img?`<img src="${i.img}" alt="">`:emo(i)}
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Browser storage is full. Use smaller photos.");return false}};
+const H=s=>{let a=3735928559,b=1103547991;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return (a>>>0).toString(16)+(b>>>0).toString(16)};
+let user=null,cart={},pending=null,payLines=[],shopQ="",shopCat="All",pendImg="";
+{const ss=rd("sw_session",null);if(ss)user=rd("sw_users",[]).find(u=>u.email===ss)||null}
+const isAdmin=()=>!!user&&user.email===ADMIN_EMAIL;
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const cartLines=()=>Object.entries(cart).map(([id,q])=>({i:items.find(x=>x.id==id),q})).filter(x=>x.i&&x.q>0);
+const cartTotal=()=>cartLines().reduce((a,x)=>a+x.i.price*x.q,0);
+
+// product photo (resized so it fits in browser storage)
+function prev(){const p=$("#fprev");p.src=pendImg;p.style.display=pendImg?"block":"none"}
+$("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);pendImg=c.toDataURL("image/jpeg",.78);prev()};im.src=r.result};r.readAsDataURL(f)};
+$("#frm").onclick=()=>{pendImg="";$("#fi").value="";prev()};
+
+// top-right bar: cart + login / sign up
+function topbar(){const n=Object.values(cart).reduce((a,b)=>a+b,0);
+ $("#top").innerHTML=`<div class="tr"><button class="btn g s" id="cb">🛒 Cart <b>${n}</b></button>${user?`<span class="av">${esc((user.name[0]||"?").toUpperCase())}</span><span class="un">${esc(user.name)}${isAdmin()?" · Admin":""}</span><button class="btn g s" id="lo">Log out</button>`:`<button class="btn g s" id="li">Log in</button><button class="btn s" id="su">Sign up</button>`}</div>`;
+ $("#cb").onclick=()=>{show("shop");setTimeout(()=>{const c=$("#cartbox");if(c)c.scrollIntoView({behavior:"smooth"})},60)};
+ const lo=$("#lo");if(lo)lo.onclick=()=>{user=null;cart={};try{localStorage.removeItem("sw_session")}catch(e){}toast("Logged out");show(ADM.includes(tab)||tab==="pay"?"shop":tab)};
+ const li=$("#li");if(li){li.onclick=()=>authModal("login");$("#su").onclick=()=>authModal("signup")}
+ document.querySelectorAll(".nav.adm").forEach(b=>b.style.display=isAdmin()?"":"none")}
+function authModal(mode){const su=mode==="signup";
+ $("#cob").innerHTML=`<div class="tabs"><button class="tb ${su?"":"on"}" id="t1">Log in</button><button class="tb ${su?"on":""}" id="t2">Sign up</button></div><div class="form">${su?'<label>Full name<input id="an" autocomplete="name"></label>':""}<label>Email<input id="ae" type="email" autocomplete="email"></label><label>Password<input id="ap" type="password"></label>${su?'<label>Confirm password<input id="ac" type="password"></label>':""}<p id="oe" class="err"></p><button class="btn" id="ay">${su?"Create account":"Log in"}</button><button class="btn g" id="ax">Cancel</button></div>`;
+ $("#co").classList.add("on");$("#t1").onclick=()=>authModal("login");$("#t2").onclick=()=>authModal("signup");
+ $("#ax").onclick=()=>{pending=null;$("#co").classList.remove("on")};
+ $("#ay").onclick=()=>{const e=$("#ae").value.trim().toLowerCase(),p=$("#ap").value,er=$("#oe"),us=rd("sw_users",[]);
+  if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent="Enter a valid email.";return}
+  if(p.length<6){er.textContent="Password must be at least 6 characters.";return}
+  if(su){const nm=$("#an").value.trim();if(!nm){er.textContent="Enter your name.";return}
+   if(p!==$("#ac").value){er.textContent="Passwords do not match.";return}
+   if(us.some(u=>u.email===e)){er.textContent="This email already has an account.";return}
+   user={name:nm,email:e,hash:H(e+p+"sw")};us.push(user);if(!wr("sw_users",us))return}
+  else{const u=us.find(u=>u.email===e&&u.hash===H(e+p+"sw"));if(!u){er.textContent="Wrong email or password.";return}user=u}
+  wr("sw_session",e);$("#co").classList.remove("on");toast("Welcome, "+user.name+"!");const f=pending;pending=null;if(f)f();else show(tab)}}
+
+// shop page
+function shop(){const cats=["All",...new Set(items.map(i=>i.cat))],q=shopQ.toLowerCase(),
+  l=items.filter(i=>(shopCat==="All"||i.cat===shopCat)&&(i.name+" "+i.cat).toLowerCase().includes(q)),c=cartLines(),tot=cartTotal(),
+  my=user?rd("sw_orders",[]).filter(o=>o.email===user.email).reverse():[],P={pending:["low","Pending"],paid:["ok","Paid"],rejected:["out","Rejected"]};
+ $("#shop").innerHTML=`<div class="hero"><div><h1>Shop</h1><p>Quality products, paid easily with <span class="momo">MTN MoMo</span>.</p></div><input id="sq" placeholder="🔍 Search products…" value="${esc(shopQ)}"></div>
+ <div class="chips">${cats.map(x=>`<button class="chip ${x===shopCat?"on":""}" data-k="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+ <div class="grid prods">${l.map(i=>{const s=st(i),no=i.qty<=0?"disabled":"";return`<div class="card prod"><div class="ph">${i.img?`<img src="${i.img}" alt="">`:`<span>${emo(i)}</span>`}<span class="pill ${s[0]} badge">${s[1]}</span>${isAdmin()?`<button class="btn g s cam" data-pe="${i.id}">📷 Photo</button>`:""}</div><div class="pb"><b>${esc(i.name)}</b><span class="sub" style="margin:0">${esc(i.cat)}</span><div class="pr">${fc(i.price)}</div><div class="acts"><button class="btn g s" data-a="${i.id}" ${no} title="Add to cart">＋🛒</button><button class="btn buy" data-b="${i.id}" ${no}>Buy</button></div></div></div>`}).join("")||'<p class="sub">No products found.</p>'}</div>
+ <div class="card" id="cartbox" style="margin-top:18px"><h3 style="margin:0 0 6px">🛒 Your cart</h3>${c.length?c.map(x=>`<div class="row"><span class="th">${thumb(x.i)}</span><span style="flex:1">${esc(x.i.name)}</span><span class="qty"><button data-c="-1" data-i="${x.i.id}">−</button><b>${x.q}</b><button data-c="1" data-i="${x.i.id}">+</button></span><b>${fc(x.i.price*x.q)}</b></div>`).join("")+`<div class="row"><b>Total</b><b class="big">${fc(tot)}</b></div><button class="btn" id="chk" style="margin-top:12px;width:100%">Checkout with MTN MoMo</button>`:'<p class="sub" style="margin:0">Your cart is empty.</p>'}</div>
+ ${my.length?`<div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">My orders</h3>${my.map(o=>`<div class="row"><span><b>${esc(o.ref)}</b> · ${fc(o.total)}<br><span class="sub" style="margin:0">${esc(o.date)}</span></span><span class="pill ${P[o.status][0]}">${P[o.status][1]}</span></div>`).join("")}</div>`:""}`;
+ $("#sq").oninput=e=>{shopQ=e.target.value;const p=e.target.selectionStart;shop();const n=$("#sq");n.focus();n.setSelectionRange(p,p)};
+ document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{shopCat=b.dataset.k;shop()});
+ document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const i=items.find(x=>x.id==b.dataset.a);cart[i.id]=Math.min(i.qty,(cart[i.id]||0)+1);toast("Added to cart");shop();topbar()});
+ document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>buy(b.dataset.b));
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const i=items.find(x=>x.id==b.dataset.i);cart[i.id]=Math.max(0,Math.min(i.qty,(cart[i.id]||0)+ +b.dataset.c));shop();topbar()});
+ document.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>openM(b.dataset.pe));
+ const k=$("#chk");if(k)k.onclick=()=>{const go=()=>{payLines=cartLines().map(x=>({id:x.i.id,q:x.q}));show("pay")};if(!user){pending=go;authModal("login")}else go()}}
+function buy(id){const go=()=>{payLines=[{id,q:1}];show("pay")};if(!user){pending=go;authModal("login")}else go()}
+
+// payment page (MTN Mobile Money)
+function pay(){const L=payLines.map(l=>({i:items.find(x=>x.id==l.id),q:l.q})).filter(x=>x.i),tot=L.reduce((a,x)=>a+x.i.price*x.q,0);
+ if(!L.length){$("#pay").innerHTML='<div class="card"><p>Nothing to pay for yet.</p><button class="btn" id="bk">Back to shop</button></div>';$("#bk").onclick=()=>show("shop");return}
+ $("#pay").innerHTML=`<button class="btn g s" id="bk">← Back to shop</button><h1 style="margin-top:12px">Checkout</h1><p class="sub">Pay with MTN Mobile Money in 3 quick steps.</p>
+ <div class="pay"><div class="card"><h3 style="margin:0 0 8px">Your order</h3>${L.map(x=>`<div class="row"><span class="th">${thumb(x.i)}</span><span style="flex:1"><b>${esc(x.i.name)}</b><br><span class="sub" style="margin:0">${fc(x.i.price)}</span></span><span class="qty"><button data-q="-1" data-i="${x.i.id}">−</button><b>${x.q}</b><button data-q="1" data-i="${x.i.id}">+</button></span></div>`).join("")}<div class="row"><b>Total</b><b class="big">${fc(tot)}</b></div></div>
+ <div class="card momo-card"><div class="mh"><span class="momo">MTN MoMo</span><span class="sub" style="margin:0">Mobile Money payment</span></div>
+ <div class="steps"><p><b>1.</b> Open your MoMo menu (usually *126#) and send <b>${fc(tot)}</b> to:</p><div class="num"><b>${esc(CFG.momo)}</b><span class="sub" style="margin:0">${esc(CFG.momoName)}</span><button class="btn g s" id="cp">Copy</button></div><p><b>2.</b> Copy the transaction ID from the confirmation SMS.</p><p><b>3.</b> Enter it below and confirm.</p></div>
+ <div class="form"><label>Full name<input id="pn" value="${esc(user?user.name:"")}"></label><label>Your MoMo number<input id="pp" type="tel" placeholder="6XX XXX XXX"></label><label>Transaction ID<input id="pt" placeholder="e.g. 1234567890"></label><p class="err" id="oe"></p><button class="btn" id="pc">Confirm payment · ${fc(tot)}</button></div></div></div>`;
+ $("#bk").onclick=()=>show("shop");
+ $("#cp").onclick=()=>{try{navigator.clipboard.writeText(CFG.momo.replace(/\s/g,""));toast("Number copied")}catch(e){toast("Copy not supported")}};
+ document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const l=payLines.find(x=>x.id==b.dataset.i),i=items.find(x=>x.id==b.dataset.i);l.q=Math.min(i.qty,l.q+ +b.dataset.q);if(l.q<=0)payLines=payLines.filter(x=>x!==l);pay()});
+ $("#pc").onclick=()=>{const name=$("#pn").value.trim(),ph=$("#pp").value.replace(/[^0-9+]/g,""),tx=$("#pt").value.trim().toUpperCase(),er=$("#oe"),os=rd("sw_orders",[]);
+  if(!name||ph.length<8){er.textContent="Enter your name and MoMo number.";return}
+  if(!/^[A-Z0-9-]{6,30}$/.test(tx)){er.textContent="Enter a valid transaction ID (6 to 30 letters or numbers).";return}
+  if(os.some(o=>o.txn===tx)){er.textContent="This transaction ID was already used.";return}
+  const o={ref:"ORD-"+Math.random().toString(36).slice(2,8).toUpperCase(),email:user.email,name,phone:ph,txn:tx,lines:L.map(x=>({id:x.i.id,name:x.i.name,qty:x.q,price:x.i.price})),total:tot,status:"pending",date:new Date().toLocaleString()};
+  os.push(o);if(!wr("sw_orders",os))return;payLines.forEach(l=>{delete cart[l.id]});
+  $("#pay").innerHTML=`<div class="card ok-card"><div class="chk">✓</div><h2>Order received!</h2><p>Reference <b>${esc(o.ref)}</b> · ${fc(tot)}</p><p class="sub">We will confirm your order once we verify your MoMo payment. Questions? Email tsafackp749@gmail.com.</p><button class="btn" id="bk">Continue shopping</button></div>`;
+  $("#bk").onclick=()=>show("shop");topbar()}}
+
+// orders (admin)
+function orders(){const os=rd("sw_orders",[]).slice().reverse(),P={pending:["low","Pending"],paid:["ok","Paid"],rejected:["out","Rejected"]};
+ $("#orders").innerHTML=`<h1>Orders</h1><p class="sub">Compare each MoMo transaction ID with your MoMo SMS, then confirm. Confirming deducts the stock.</p><div class="card wrap"><table><tr><th>Ref</th><th>Customer</th><th>Items</th><th>Total</th><th>MoMo ID</th><th>Status</th><th></th></tr>${os.map(x=>`<tr><td><b>${esc(x.ref)}</b><br><span class="sub" style="margin:0">${esc(x.date)}</span></td><td>${esc(x.name)}<br><span class="sub" style="margin:0">${esc(x.phone)}</span></td><td>${x.lines.map(l=>esc(l.name)+" ×"+l.qty).join("<br>")}</td><td>${fc(x.total)}</td><td>${esc(x.txn)}</td><td><span class="pill ${P[x.status][0]}">${P[x.status][1]}</span></td><td style="white-space:nowrap">${x.status==="pending"?`<button class="btn s" data-o="${esc(x.ref)}" data-s="paid">Confirm</button> <button class="btn g s" data-o="${esc(x.ref)}" data-s="rejected">Reject</button>`:""}</td></tr>`).join("")||"<tr><td colspan=7>No orders yet.</td></tr>"}</table></div>`;
+ document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const all=rd("sw_orders",[]),o=all.find(x=>x.ref===b.dataset.o);if(!o||o.status!=="pending")return;
+  if(b.dataset.s==="paid"){const bad=o.lines.find(l=>{const i=items.find(x=>x.id==l.id);return !i||i.qty<l.qty});if(bad){toast("Not enough stock for "+bad.name);return}o.lines.forEach(l=>{items.find(x=>x.id==l.id).qty-=l.qty});save()}
+  o.status=b.dataset.s;wr("sw_orders",all);orders()})}
+
+// assistant (works offline, no API key)
+const STOP=["the","you","have","what","are","any","with","for","and","how","much","does","price","cost","got","can","get","buy","want","need","stock","available","avez","vous","est","combien","prix","your","this","that","there"];
+function localAnswer(q){const l=q.toLowerCase(),list=a=>a.map(i=>`• ${i.name}: ${fc(i.price)} — ${st(i)[1]}${i.qty>0?" ("+i.qty+" left)":""}`).join("\n");
+ if(/^(hi|hello|hey|bonjour|salut)\b/.test(l))return"Hello! 👋 Ask me about a product, its price or availability, or how to pay with MTN MoMo.";
+ if(/pay|momo|mtn|mobile money|paiement|payer/.test(l))return`You can pay with MTN Mobile Money:\n1. Tap Buy on a product in the Shop.\n2. Send the total to ${CFG.momo} (${CFG.momoName}).\n3. Enter the transaction ID and confirm. We confirm your order once the payment is verified.`;
+ if(/contact|email|human|agent|help|complain|order status/.test(l))return"You can email us at tsafackp749@gmail.com or use the Contact tab. We reply as soon as possible.";
+ if(/out of stock|unavailable|sold out|rupture/.test(l)){const o=items.filter(i=>i.qty<=0);return o.length?"Currently out of stock:\n"+list(o):"Everything is in stock right now 🎉"}
+ const n=l.match(/\d[\d\s.,]*/);
+ if(/under|below|less than|cheap|budget|moins/.test(l)){let r=items.filter(i=>i.qty>0);if(n){const m=+n[0].replace(/\D/g,"");r=r.filter(i=>i.price<=m)}r=r.sort((a,b)=>a.price-b.price).slice(0,5);return r.length?"Here’s what fits:\n"+list(r):"I couldn’t find anything in that range."}
+ const w=l.split(/\W+/).filter(x=>x.length>2&&!STOP.includes(x)),m=items.filter(i=>w.some(x=>(i.name+" "+i.cat).toLowerCase().includes(x)));
+ if(m.length){let a=list(m.slice(0,6))+"\n\nYou can buy it from the Shop tab.";const oo=m.filter(i=>i.qty<=0);if(oo.length){const alt=items.filter(i=>i.qty>0&&oo.some(o=>o.cat===i.cat)).slice(0,3);if(alt.length)a+="\n\nAvailable alternatives:\n"+list(alt)}return a}
+ return"I couldn’t find that product. Try a product name or a category (Electronics, Fashion, Home…), or email us at tsafackp749@gmail.com."}
+show("shop");
+}catch(err){document.body.insertAdjacentHTML('afterbegin','<pre style="position:relative;z-index:99;padding:12px;color:#ef4444;white-space:pre-wrap">Error: '+String(err&&err.message||err).replace(/</g,'&lt;')+'</pre>')}})();
+</script></body></html>
